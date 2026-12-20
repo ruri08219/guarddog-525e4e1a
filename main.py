@@ -92,10 +92,14 @@ def main() -> None:
 
     landed = target.read_bytes()
     assert len(landed) == len(blob), "landed file changed size during the copy"
-    validate(landed)
+    landed_width, landed_height, landed_digest = validate(landed)
+    assert landed_digest == digest, "landed digest drifted from the source digest"
+    assert (landed_width, landed_height) == (width, height), "landed frame size drifted"
+    headroom = MAX_BYTES - len(landed)
     print(
         f"entry.png ready: {target} | {len(landed)} bytes "
-        f"({len(landed) / 1024:.1f} KiB of {MAX_BYTES // 1024} KiB) "
+        f"({len(landed) / 1024:.1f} KiB of {MAX_BYTES // 1024} KiB, "
+        f"{headroom} bytes under the cap) "
         f"| {width}x{height} | sha256 {digest}"
     )
 
